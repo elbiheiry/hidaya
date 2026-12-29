@@ -1,0 +1,332 @@
+
+<!DOCTYPE html>
+<html lang="en">
+   <!-- ankit -->
+   <head>
+      <meta charset="utf-8">
+      <meta http-equiv="X-UA-Compatible" content="IE=edge">
+      <title>Admin | Update  Release</title>
+       <link rel="icon" href="http://192.168.0.158/backstage/public/img/favicon.ico" type="image/ico" >
+            <meta name="csrf-token" content="b3xWXSYMiyGAooFUlTYLs7RHsHhEKuetwGOO0FHd">
+      <!-- Tell the browser to be responsive to screen width -->
+      <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+      <link rel="shortcut icon" type="image/x-icon" href="http://192.168.0.158/backstage/public/images/favicon.ico">
+      <!-- Bootstrap 3.3.6 -->
+      <link rel="stylesheet" href="http://192.168.0.158/backstage/public/admintheme/bootstrap/css/bootstrap.min.css?var=TbPN8lrKMiSI4U2">
+      <!-- Font Awesome -->
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.5.0/css/font-awesome.min.css?var=TbPN8lrKMiSI4U2">
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/ionicons/2.0.1/css/ionicons.min.css?var=TbPN8lrKMiSI4U2">
+      <!-- DataTables -->
+      <link rel="stylesheet" href="http://192.168.0.158/backstage/public/admintheme/plugins/datatables/dataTables.bootstrap.css?var=TbPN8lrKMiSI4U2">
+      <!-- Theme style -->
+      <link rel="stylesheet" href="http://192.168.0.158/backstage/public/admintheme/dist/css/AdminLTE.min.css?var=TbPN8lrKMiSI4U2">
+      <link rel="stylesheet" href="http://192.168.0.158/backstage/public/admintheme/dist/css/morris.css?var=TbPN8lrKMiSI4U2">
+      <link rel="stylesheet" href="http://192.168.0.158/backstage/public/admintheme/dist/css/skins/_all-skins.min.css?var=TbPN8lrKMiSI4U2">
+      <link rel="stylesheet" href="http://192.168.0.158/backstage/public/css/intlTelInput.css?var=TbPN8lrKMiSI4U2">
+      <link rel="stylesheet" href="http://192.168.0.158/backstage/public/css/jquery.datetimepicker.css?var=TbPN8lrKMiSI4U2">
+      <link href="http://192.168.0.158/backstage/public/css/jquery-ui.min.css?var=TbPN8lrKMiSI4U2" rel="stylesheet">
+      <link href="http://192.168.0.158/backstage/public/css/jquery.timepicker.css?var=TbPN8lrKMiSI4U2" rel="stylesheet">
+      <link href="http://192.168.0.158/backstage/public/css/jquery.multiselect.css?var=TbPN8lrKMiSI4U2" rel="stylesheet" />
+      <link href="http://192.168.0.158/backstage/public/css/imageuploadify.min.css?var=TbPN8lrKMiSI4U2" rel="stylesheet">
+      <!-- Bootstrap3 Editable -->
+      <link rel="stylesheet" href="http://192.168.0.158/backstage/public/library/bootstrap3-editable/css/bootstrap-editable.css?var=TbPN8lrKMiSI4U2">
+      <script src="http://192.168.0.158/backstage/public/admintheme/dist/js/jquery-2.2.3.min.js?var=TbPN8lrKMiSI4U2"></script>
+      
+      
+      <script src="http://192.168.0.158/backstage/public/js/jquery.datetimepicker.js"></script>
+      <script src="http://192.168.0.158/backstage/public/js/jquery.validate.min.js"></script>
+      <script src="http://192.168.0.158/backstage/public/admintheme/dist/js/morris.min.js"></script>
+      <script src="http://192.168.0.158/backstage/public/admintheme/dist/js/raphael.min.js"></script>
+
+   </head>
+   <body class="hold-transition skin-blue sidebar-mini">
+      <div class="loding_img" style="display: none;">
+         <div class="loader">
+            <img src="http://192.168.0.158/backstage/public/img/loader.gif">
+         </div>
+      </div>
+      <div class="modal fade" id="ErrorModal" role="dialog">
+         <div class="modal-dialog">
+            <!-- Modal content-->
+            <div class="modal-content">
+               <div class="modal-header">
+                  <button type="button" class="close" data-dismiss="modal">&times;</button>
+                  <h4 class="modal-title errorHead"></h4>
+               </div>
+               <div class="modal-body">
+                  <p class="optionContextVError"></p>
+               </div>
+               <div class="modal-footer">
+                  <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+               </div>
+            </div>
+         </div>
+      </div>
+      <div class="wrapper">
+         <!-- admin header -->
+         <style type="text/css">
+   .select-box{
+   list-style: none;
+   padding: 10px;
+   float: left;
+   }
+</style>
+<header class="main-header">
+   <!-- Logo -->
+   <a href="http://192.168.0.158/backstage/admin/dashboard" class="logo">
+      <!-- mini logo for sidebar mini 50x50 pixels -->
+      <span class="logo-mini"><b style="color:#ffd800; font-size:6px;">SaregamaTone Digital</b></span>
+      <!-- logo for regular state and mobile devices -->
+      <span class="logo-lg">
+          <b style="color:#ffd800">SaregamaTone Digital</b>     
+      </span>
+   </a>
+   <!-- Header Navbar: style can be found in header.less -->
+   <nav class="navbar navbar-static-top">
+      <!-- Sidebar toggle button-->
+      <a href="#" class="sidebar-toggle" data-toggle="offcanvas" role="button">
+      <span class="sr-only">Toggle navigation</span>
+      </a>
+      <!-- Navbar Right Menu -->
+      <div class="navbar-custom-menu">
+          
+         <ul class="nav navbar-nav">
+            <!-- User Account: style can be found in dropdown.less -->
+            <li class="dropdown user user-menu">
+               <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+
+
+                   <img src="http://192.168.0.158/backstage/public/img/default.jpeg" class="user-image" alt="Administrator"> 
+                  <span class="hidden-xs">Administrator <!--<i class="fa fa-angle-down pull-right"></i>--></span>
+               </a>
+               <ul class="dropdown-menu">
+                  <!-- User image -->
+                  <li class="user-header">
+                <img src="http://192.168.0.158/backstage/public/img/default.jpeg" class="img-circle" alt="Administrator">
+
+                <p>
+                 Administrator
+                  <small>nhzadmin@yopmail.com</small>
+                </p>
+              </li>
+                  
+                  <!-- Menu Footer-->
+                  <li class="user-footer">
+                     <div class="pull-left">
+                        <a href="http://192.168.0.158/backstage/admin/profile" class="btn btn-default btn-flat">Profile</a>
+                     </div>
+                     <div class="pull-right">
+                        <a href="http://192.168.0.158/backstage/logout" class="btn btn-default btn-flat">Sign out</a>
+                     </div>
+                  </li>
+               </ul>
+            </li>
+            <li>
+            <a href="http://192.168.0.158/backstage/admin/profile"><i class="fa fa-gears"></i></a>
+          </li>
+            <!-- Control Sidebar Toggle Button -->
+         </ul>
+      </div>
+   </nav>
+</header>
+
+         <!-- admin sidebar -->
+         <!-- Left side column. contains the logo and sidebar -->
+<aside class="main-sidebar">
+   <!-- sidebar: style can be found in sidebar.less -->
+   <section class="sidebar">
+       <div class="user-panel">
+        <div class="pull-left image">
+          <img src="http://192.168.0.158/backstage/public/img/default.jpeg" class="img-circle" alt="Administrator">
+        </div>
+        <div class="pull-left info">
+          <p>Administrator</p>
+          <a href="#"><i class="fa fa-circle text-success"></i> Online</a>
+        </div>
+      </div>
+      <ul class="sidebar-menu">
+          <li class="header">MAIN NAVIGATION</li>
+                  
+         
+         <li class="">
+            <a href="http://192.168.0.158/backstage/admin/dashboard">
+            <i class="fa fa-dashboard"></i> <span>Overview</span>
+            <span class="pull-right-container">
+            </span>
+            </a>
+         </li>
+         
+          <li class="">
+            <a href="http://192.168.0.158/backstage/admin/user/list">
+            <i class="fa fa-user"></i> <span>User Manage</span>
+            <span class="pull-right-container">
+            </span>
+            </a>
+         </li>
+         
+        
+         <li class="treeview ">
+            <a href="http://192.168.0.158/backstage/admin/release">
+            <i class="fa fa-play-circle"></i>
+            <span>Catalog</span>
+            <span class="pull-right-container"><i class="fa fa-plus"></i></span>
+            </a>
+             <ul class="treeview-menu">
+               <li class="">
+                  <a href="http://192.168.0.158/backstage/admin/release?type=all"><i class="fa fa-sitemap"></i><span>All Release</span></a>
+               </li>
+               <li class="">
+                  <a href="http://192.168.0.158/backstage/admin/release?type=final"><i class="fa fa-sitemap"></i><span>Final Release</span></a>
+               </li>
+              
+            </ul>
+         </li> <li class="">
+                  <a href="http://192.168.0.158/backstage/admin/analytice"><i class="fa fa-plus-circle"></i><span>Analytice</span></a>
+               </li> <li class="">
+                  <a href="http://192.168.0.158/backstage/admin/marketing"><i class="fa fa-plus-circle"></i><span>Marketing</span></a>
+               </li> <li class="">
+                  <a href="http://192.168.0.158/backstage/admin/financial"><i class="fa fa-plus-circle"></i><span>Financial</span></a>
+               </li> <li class="">
+                  <a href="http://192.168.0.158/backstage/admin/neighbouring"><i class="fa fa-plus-circle"></i><span>Neighbouring</span></a>
+               </li>
+        
+         
+               </ul>
+   </section>
+   <!-- /.sidebar -->
+</aside>
+
+         <!-- Content Wrapper. Contains page content -->
+         <!-- Content Wrapper. Contains page content -->
+<div class="content-wrapper">
+    <section class="content-header1">
+         <div class="flash-message">
+                                    </div> <!-- end .flash-message -->
+   </section>
+   <!-- Content Header (Page header) -->
+   <section class="content-header">
+       
+      <h1>
+         Release
+         <small>Edit Release</small>
+      </h1>
+      <ol class="breadcrumb">
+         <li><a href="http://192.168.0.158/backstage/admin/dashboard"><i class="fa fa-dashboard"></i> Home</a></li>
+         <li class="active"><a href="http://192.168.0.158/backstage/admin/release">Release</a></li>
+         <li class="active"> Edit Release</li>
+      </ol>
+   </section>
+   <!-- Main content -->
+   <section class="content">
+      <!-- Info boxes -->
+      <div class="row">
+         <div class="col-xs-12">
+            <div class="box">
+               <div class="box-header">
+                  <!-- <h3 class="box-title">Hover Data Table</h3> -->
+               </div>
+               <!-- /.box-header -->
+               <div class="box-body">
+                  <form method="POST" action="http://192.168.0.158/backstage/admin/release/update/eyJpdiI6IklBcnczenBUS1JPb0FjXC9LemRhU0RBPT0iLCJ2YWx1ZSI6InRTZzIrTW9paDg5eTFneG1MMUtYY0E9PSIsIm1hYyI6IjRkNTZiY2MzNjI1ZDdhZTNjZjRiMTM2ZTU0YThkN2ZhM2E5OGYxN2E3OWMxM2EwMzExOWRiNDJiMGEwMzA3NDIifQ==/release" accept-charset="UTF-8" class="upload_submit" enctype="multipart/form-data"><input name="_token" type="hidden" value="b3xWXSYMiyGAooFUlTYLs7RHsHhEKuetwGOO0FHd">
+                  <link rel="stylesheet" href="http://192.168.0.158/backstage/public/admintheme/dist/css/form_custom.css">
+<div class="row">
+    <div class="col-sm-12">
+        <div class="bg box box-default">          
+            <ul class="nav nav-tabs">
+                <li  class="active"  ><a  href="http://192.168.0.158/backstage/admin/release/edit?id=eyJpdiI6Ik1oaURIY3N1c212VEx6ZGZVcFdEVEE9PSIsInZhbHVlIjoiK2JrMFd4Y0RwNDM5SzFrUnlqaVwvV3c9PSIsIm1hYyI6IjE1NWNhZjgxYzBhNTdhZDE1YzQ3ZjcxOTBiYjRkNTMwODc1ZTBhOTMwNmJkZDhmNjQ5MjEzMDBiYTc2ZWUwNDkifQ%3D%3D&amp;type=release">Release</a></li>
+                <li  ><a href="http://192.168.0.158/backstage/admin/release/edit?id=eyJpdiI6IjNGMWNocVJyWHZENFJySWVXaTJJQ2c9PSIsInZhbHVlIjoicjR1K2pKYUVGamM4Rkd1aXl4SlZmUT09IiwibWFjIjoiYTVhMGVkMjMxYjNjMTY2YTc2YTI2ZDJiZGJhODNlZGQ2NTU4NTNlMDE1YzQ2MGYzZGI5NWNmZDU2M2ViMDMyNSJ9&amp;type=upload_assets">Upload Assets</a></li>
+                <li  ><a href="http://192.168.0.158/backstage/admin/release/edit?id=eyJpdiI6Im03OWdmNWFFT0NuYmJzaklOSkZzcnc9PSIsInZhbHVlIjoiXC9IWllXakNmQVRSUE5nQk9TODB2eXc9PSIsIm1hYyI6IjdjZTMyMDljY2I5MTM1ZDJiZDkxMzNkNmEzOWNkZjIxMDlkODM2Njg5MDhjM2RlMjVkYTNmYzBhZGJhZThjMjgifQ%3D%3D&amp;type=edit_assets">Edit Assets</a></li>
+                <li  ><a href="http://192.168.0.158/backstage/admin/release/edit?id=eyJpdiI6Im01SUk2NWp0aFVuaFArQ3Z0bUcxdnc9PSIsInZhbHVlIjoiVjRsbEdMTTJ3MUFXalZaeWJLd25kUT09IiwibWFjIjoiY2NlMjM5MzJmOWU0OGU0ODc5NTlhN2FjY2IyZjZkNzY4MGRkMzVhNjZlZWM4ZGNmYjFjMzY2M2ZjZDNhNWRkNCJ9&amp;type=price_tire">Price Tier</a></li>
+                <li  ><a href="http://192.168.0.158/backstage/admin/release/edit?id=eyJpdiI6IkFRNjRHTDRzQzQxY3I0VFU3T0ZPVmc9PSIsInZhbHVlIjoiRk5CWVI1bnM5anM4ZjAxSCtFUzlcL0E9PSIsIm1hYyI6ImE1YmNiNWQ4OTM3MjkwNThlZmY0MDVmMmZjNWYzZDA2YzIwOThlODc1MmUwNzQ2ZmI4ZGZlZGU0YTU2ZDAwYWQifQ%3D%3D&amp;type=release_date">Release Date</a></li>
+                <li  ><a href="http://192.168.0.158/backstage/admin/release/edit?id=eyJpdiI6IktuN1FKaFNiSUEzdnczWFJkZEJONEE9PSIsInZhbHVlIjoiOTBRZzJxK2psZkFrUzllMzl5XC9kQ3c9PSIsIm1hYyI6IjE4YmJiNmE1MjJkYWY2NmJhY2M5ODBiNzBmZWQ0OWI2MjI1YjAxNzU0YWI3ZTY5NmFhZDY1MTY5YTE1ZjljMzcifQ%3D%3D&amp;type=submission">Submission</a></li>
+            </ul>
+            <div class="tab-content">
+                <br>
+                                 <div class="row colspace_col">
+    <div class="col-sm-12">
+        <div class="row">
+            <div class="vimg1" style="overflow: scroll;width: 1px;height: 1px;"></div>
+            <div class="col-md-2">
+                <div id="release-col-cover" class="">
+                    <div class="col-sm-9">
+                        <div id="releaseCover" class="">
+                          <div class="vimg">
+                            <a style="display: block;" href="#"  data-toggle="modal" data-target="#myModal">
+                                <img id="v_icon_img" src="http://192.168.0.158/backstage/storage/app/public/NewReleases/0744702480462/0744702480462.jpg" class="img-responsive img-thumbnail" id="coverOfThisAlbum">
+                            <br></a>
+                        </div>
+                            <a style="display: block;" href="#"  data-toggle="modal" data-target="#myModal">
+                                <center>Upload Album Artwork</center>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+               
+            </div>
+        	<div class="col-md-5">
+        		
+                                    
+                    
+                                        
+               
+              
+                <div class="form-group ">
+                    <label for="original_release_date" class="control-label required">Physical/Original release date</label>
+                    <input class="form-control original_release_date" id="datetimepicker" data-type="original_release_date" autocomplete="off" placeholder="Physical/Original release date" readonly="readonly" name="original_release_date" type="text" value="2019-06-20">
+                                </div>
+        	</div>
+     
+        	</div>
+        </div>
+   </div>
+<script>
+    $(document).ready(function(){
+       
+        $('#datetimepicker').datetimepicker({
+            timepicker:false,
+            format:'Y-m-d',
+        onChangeDateTime:exampleFunction
+        });
+        function exampleFunction(){
+            var val =  $('.original_release_date').val();
+            var type = $('.original_release_date').data('type');
+            ajaxFormSubmit(val,type);
+        }
+       
+       
+   });
+   
+</script>
+      
+                            </div>
+            
+            <hr>
+            
+   </div>
+</div>
+    
+
+                  </form>
+               </div>
+               <!-- /.box-body -->
+            </div>
+            <!-- /.box -->
+         </div>
+      </div>
+      <!-- /.row -->
+   </section>
+   <!-- /.content -->
+</div>
+<!-- /.content-wrapper -->
+         <!-- /.content-wrapper -->
+         <!-- footer -->
+         <footer class="main-footer">
+    Copyright © 2019 
+</footer>  
+      </div>
+      
+        
+      
+   </body>
+</html>
+

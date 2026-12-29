@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Auth;
+use App\Models\AthkarSubcategoryFavourite;
+class AthkarSubcategory extends Model {
+   
+    protected $primaryKey = 'id';
+    public $table = "athkar_subcategories";
+    protected $appends = ['is_favourite'];
+
+    //public $timestamps = false;
+
+    public function getModel($limit=null, $offset=null, $search=null, $orderby=null, $order=null) {
+        $q = self::where('id','>', 0);
+
+        $orderby = $orderby ? $orderby : 'athkar_subcategories.created_at';
+        $order = $order ? $order : 'desc';
+
+        if ($search && !empty($search)) {
+            $q->where(function($query) use ($search) {
+                $query->where('athkar_subcategories.en_title', 'LIKE', '%' . $search . '%')
+                ->orWhere('athkar_subcategories.ar_title', 'LIKE', '%' . $search . '%');
+            });
+        }
+
+        $response = $q->with('category')->orderBy($orderby, $order);
+        return $response;
+    }
+    
+    public function category() {
+        return $this->BelongsTo("\App\Models\AthkarCategory", 'athkar_category_id', 'id');
+    }
+    public function getAudioAttribute($value) {
+        return file_checker($value, '');
+    }
+    public function getIsFavouriteAttribute()
+    {
+    	$user = Auth::user();
+    	$count = AthkarSubcategoryFavourite::where(['user_id'=>$user->id,'athkar_subcategory_id'=>$this->id])->count() ?? 0;
+        return $count;
+    }
+}

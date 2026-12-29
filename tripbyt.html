@@ -1,0 +1,948 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="">
+        <meta name="author" content="ThemeBucket">
+        <link rel="shortcut icon" href="http://192.168.0.2/tripbyt/images/favicon.ico">
+
+        <title>Add Restaurant</title>
+
+        <!--Core CSS -->
+
+        <link href="http://192.168.0.2/tripbyt/MyCP/assets/jquery-ui/jquery-ui-1.10.1.custom.min.css" rel="stylesheet">
+        <link href="http://192.168.0.2/tripbyt/MyCP/bs3/css/bootstrap.min.css" rel="stylesheet">
+        <link href="http://192.168.0.2/tripbyt/MyCP/css/bootstrap-reset.css" rel="stylesheet">
+        <link href="http://192.168.0.2/tripbyt/MyCP/assets/font-awesome/css/font-awesome.min.css" rel="stylesheet" />
+        <link href="http://192.168.0.2/tripbyt/MyCP/css/jquery.multiselect.css" rel="stylesheet" />
+
+        <!-- Custom styles for this template -->
+
+        <link href="http://192.168.0.2/tripbyt/MyCP/css/style-responsive.css" rel="stylesheet" />
+        <link href="http://192.168.0.2/tripbyt/MyCP/css/style.css" rel="stylesheet">
+        <script type="text/javascript" src="http://192.168.0.2/tripbyt/merchant/js/jquery.min.js"></script>
+        <script src="//code.jquery.com/jquery-1.10.2.js"></script>
+        <script src="//code.jquery.com/ui/1.11.4/jquery-ui.js"></script>
+        <script src="http://192.168.0.2/tripbyt/MyCP/js/lib/jquery.js"></script>
+        <script type="text/javascript" src="http://192.168.0.2/tripbyt/MyCP/js/jquery.validate.js"></script>
+        <script src="http://192.168.0.2/tripbyt/MyCP/ckeditor/ckeditor.js" language="JavaScript" type="text/javascript" ></script>
+         <!--<script src="https://maps.googleapis.com/maps/api/js?v=3.exp&sensor=false&libraries=places"></script>-->
+        <!--<script src="https://maps.googleapis.com/maps/api/js?libraries=places&key=YOUR_GOOGLE_API_KEY"></script>-->
+        <!--<script src="https://maps.googleapis.com/maps/api/js?libraries=places&key=YOUR_GOOGLE_API_KEY"></script>-->
+        <script src="https://maps.googleapis.com/maps/api/js?libraries=places&key=YOUR_GOOGLE_API_KEY"></script>
+        <script src="js/jquery.geocomplete.js"></script>
+        <script src="js/jquery.multiselect.js"></script>
+        <script>
+            function showDetails(id)
+            {
+                var area = document.getElementById(id);
+                if (area.style.display == "none")
+                {
+                    //area.style.display="block";
+                    $(area).show("slow");
+                } else
+                {
+                    //area.style.display="none";
+                    $(area).hide("slow");
+                }
+            }
+
+        </script>
+    </head>
+
+    <body>
+
+        <section id="container">
+            <!--header start-->
+            <header class="header fixed-top clearfix">
+                <!--logo start-->
+                <div class="brand">
+
+                    <a href="http://192.168.0.2/tripbyt/MyCP/">
+                        <img src="http://192.168.0.2/tripbyt/MyCP/images/login-logo.png" alt="" class="inner_logo" >
+                    </a>
+                    <div class="sidebar-toggle-box">
+                        <div class="fa fa-bars"></div>
+                    </div>
+                </div>
+                <!--logo end-->
+                <div class="top-nav clearfix">
+                    <!--search & user info start-->
+                    <ul class="nav pull-right top-menu">
+
+                        <!-- user login dropdown start-->
+                        <li class="dropdown">
+                            <a data-toggle="dropdown" class="dropdown-toggle" href="#" style="background: red;">
+                               <img alt="" src="http://192.168.0.2/tripbyt/MyCP/images/login-logo.png">
+                                 <span class="username">admin</span>
+                                <b class="caret"></b>
+                            </a>
+                            <ul class="dropdown-menu extended logout">
+                                <li><a href="http://192.168.0.2/tripbyt/MyCP/password-change.php"><i class="fa fa-key"></i> Change Password</a></li>
+
+                                <li><a href="/tripbyt/MyCP/add-restaurant.php?mode=logout"><i class="fa fa-power-off"></i> Log Out</a></li>
+                            </ul>
+                        </li>
+                        <!-- user login dropdown end -->
+
+                    </ul>
+                    <!--search & user info end-->
+                </div>
+
+
+            </header>
+            <script>
+                // code for numeric key only
+                $(document).on("keypress", ".check_numeric", function (evt) {
+
+                    var $txtBox = $(this);
+                    var charCode = (evt.which) ? evt.which : evt.keyCode
+                    if (charCode > 31 && (charCode < 48 || charCode > 57) && charCode != 46)
+                        return false;
+                    else {
+                        var len = $txtBox.val().length;
+                        var index = $txtBox.val().indexOf('.');
+                        if (index == 0) {
+                            $txtBox.val("");
+                        }
+                        if (index > 0 && charCode == 46) {
+                            return false;
+                        }
+                        if (index > 0) {
+                            var charAfterdot = (len + 1) - index;
+                            if (charCode != 8) {
+                                if (charAfterdot > 3) {
+                                    return false;
+                                }
+                            }
+                        }
+                    }
+                    return $txtBox; //for chaining
+                });
+            </script>
+
+<aside>
+    <div id="sidebar" class="nav-collapse">
+        <!-- sidebar menu start-->
+        <ul class="sidebar-menu" id="nav-accordion">
+            <li><a class="active" href="http://192.168.0.2/tripbyt/MyCP/welcome.php"><i class="fa fa-dashboard"></i><span>Dashboard</span></a></li>
+
+
+
+            <li class="sub-menu"><a href="javascript:void(0);"><i class="fa fa-user"></i><span>User Management</span></a>
+                <ul class="sub">
+
+                    <li><a href="http://192.168.0.2/tripbyt/MyCP/user_list.php" class="link">Manage Users</a></li>
+                </ul>
+            </li>
+
+            <li class="sub-menu"><a href="javascript:void(0);"><i class="fa fa-building"></i><span>Restaurant Management</span></a>
+                <ul class="sub">
+                    <li><a href="http://192.168.0.2/tripbyt/MyCP/add-restaurant.php" class="link">Add Restaurant</a></li>
+                    <li><a href="http://192.168.0.2/tripbyt/MyCP/manage-restaurant.php" class="link">Manage Restaurants</a></li>
+                </ul>
+            </li>
+
+            <li class="sub-menu"><a href="javascript:void(0);"><i class="fa fa-ticket"></i><span>Tax Management</span></a>
+                <ul class="sub">
+                    <li><a href="http://192.168.0.2/tripbyt/MyCP/add-tax.php" class="link">Add Tax</a></li>
+                    <li><a href="http://192.168.0.2/tripbyt/MyCP/manage-tax.php" class="link">Manage Tax</a></li>
+                </ul>
+            </li>
+            <li class="sub-menu"><a href="javascript:void(0);"><i class="fa fa-list"></i><span>Ala Carte Menu Management</span></a>
+                <ul class="sub">
+                    <li><a href="http://192.168.0.2/tripbyt/MyCP/add-menu.php" class="link">Add Ala Carte Menu</a></li>
+                    <li><a href="http://192.168.0.2/tripbyt/MyCP/manage-menu.php" class="link">Manage Ala Carte Menu</a></li>
+                </ul>
+            </li>
+<!--            <li class="sub-menu"><a href="javascript:void(0);"><i class="fa fa-list"></i><span>Recommended Management</span></a>
+                <ul class="sub">
+                    <li><a href="http://192.168.0.2/tripbyt/MyCP/add-combo.php" class="link">Add Recommended</a></li>
+                    <li><a href="http://192.168.0.2/tripbyt/MyCP/manage-combo.php" class="link">Manage Recommended</a></li>
+                </ul>
+            </li>-->
+            <li class="sub-menu"><a href="javascript:void(0);"><i class="fa fa-list"></i><span>Amenities Management</span></a>
+                <ul class="sub">
+                    <li><a href="http://192.168.0.2/tripbyt/MyCP/add-amenities.php" class="link">Add Amenities</a></li>
+                    <li><a href="http://192.168.0.2/tripbyt/MyCP/manage-amenities.php" class="link">Manage Amenities</a></li>
+                </ul>
+            </li>
+
+            <li class="sub-menu"><a href="javascript:void(0);"><i class="fa fa-user-md"></i><span>Coupon Management</span></a>
+                <ul class="sub">
+                    <li><a href="http://192.168.0.2/tripbyt/MyCP/add-coupon.php" class="link">Add Coupon</a></li>
+                    <li><a href="http://192.168.0.2/tripbyt/MyCP/manage-coupon.php" class="link">Coupon List</a></li>
+                </ul>
+            </li>
+            
+            <li><a class="" href="http://192.168.0.2/tripbyt/MyCP/commission.php"><i class="fa fa-user"></i><span>Commission</span></a></li>
+            
+            <li class="sub-menu"><a href="javascript:void(0);"><i class="fa fa-user-md"></i><span>Order Management <span class="badge " id="order_count_badge">57</span></span></a>
+                <ul class="sub">
+                    <li><a href="http://192.168.0.2/tripbyt/MyCP/manage-order.php" class="link">Order List</a></li>
+                </ul>
+            </li>
+            
+            <li class="sub-menu"><a href="javascript:void(0);"><i class="fa fa-user-md"></i><span>Transaction Management </span></a>
+                <ul class="sub">
+                    <li><a href="http://192.168.0.2/tripbyt/MyCP/restro-transaction.php" class="link">Restaurant Transaction List</a></li>
+                </ul>
+            </li>
+            <li><a class="" href="http://192.168.0.2/tripbyt/MyCP/list-of-page-contents.php"><i class="fa fa-user"></i><span>Content Management</span></a></li>
+            
+            <li class="sub-menu"><a href="javascript:void(0);"><i class="fa fa-user-md"></i><span>FAQ Management</span></a>
+                <ul class="sub">
+                    <li><a href="http://192.168.0.2/tripbyt/MyCP/add-faq.php" class="link">Add FAQ</a></li>
+                    <li><a href="http://192.168.0.2/tripbyt/MyCP/manage-faq.php" class="link">FAQ List</a></li>
+                </ul>
+            </li>
+            
+            <li><a class="" href="http://192.168.0.2/tripbyt/MyCP/manage-request-payout.php"><i class="fa fa-user"></i><span>Payout Request List</span></a></li>
+            
+            <li><a class="" href="http://192.168.0.2/tripbyt/MyCP/manage-review.php"><i class="fa fa-ticket"></i><span>Manage User Reviews</span></a></li>
+
+            <li><a class="" href="http://192.168.0.2/tripbyt/MyCP/manage-subscriber.php"><i class="fa fa-user"></i><span>Subscribers List</span></a></li>
+
+            <li><a class="" href="http://192.168.0.2/tripbyt/MyCP/ads-image.php"><i class="fa fa-user"></i><span>Ad Image</span></a></li>
+            
+            <li><a class="" href="http://192.168.0.2/tripbyt/MyCP/add-deal-images.php"><i class="fa fa-user"></i><span>Deal Image</span></a></li>
+            
+            <li><a class="" href="http://192.168.0.2/tripbyt/MyCP/add-more-deal-images.php"><i class="fa fa-user"></i><span>More Deal Image</span></a></li>
+
+            <li class="sub-menu"><a href="javascript:void(0);"><i class=" fa fa-cog"></i><span>Settings</span></a>
+                <ul class="sub">
+                    <li><a href="http://192.168.0.2/tripbyt/MyCP/password-change.php"> Change Username & Password</a></li>
+                    <li><a href="/tripbyt/MyCP/add-restaurant.php?mode=logout">Log Out</a></li>
+                </ul>
+            </li>
+        </ul>
+        <!-- sidebar menu end-->
+    </div>
+</aside>            <!--<script src="http://maps.googleapis.com/maps/api/js?sensor=false&libraries=places"></script>-->
+<script>
+    $(document).ready(function () {
+
+        $("#companyform").validate({
+            rules: {
+                restaurant_name: "required",
+                restaurant_phone: {
+                    required: true,
+                    number: true,
+                    minlength: 10,
+                    maxlength: 15
+                },
+                contact_name: "required",
+                contact_email: {
+                    required: true,
+                    email: true,
+                },
+                city: "required",
+                state: "required",
+                country: "required",
+                zipcode: {
+                    required: true,
+                    number: true,
+                    minlength: 5,
+                    maxlength: 10
+                },
+                services_tax: {
+                    required: true,
+                    number: true,
+                    minlength: 1,
+//                    maxlength: 3
+                },
+                description: "required",
+                unique_code: "required",
+                open_time: "required",
+                close_time: "required",
+                password: {
+                    required: true,
+                    number: true,
+                    minlength: 8,
+                    maxlength: 20
+                },
+//                cpassword: "required",
+            },
+            messages: {
+                restaurant_name: "Please enter restaurant name.",
+                restaurant_phone: {
+                    required: "Please enter restaurant phone.",
+                    minlength: "restaurant phone must be at least 10 numbers long.",
+                    maxlength: "restaurant phone  can't longer than 15 numbers."
+                },
+                contact_name: "Please enter contact name.",
+                contact_email: {
+                    required: "Please enter contact email.",
+                },
+                city: "Please enter city.",
+                state: "Please enter state.",
+                country: "Please enter country.",
+                description: "Please enter description.",
+                zipcode: {
+                    required: "Please enter zipcode.",
+                    minlength: "zipcode must be at least 5 numbers long.",
+                    maxlength: "zipcode can't longer than 10 numbers."
+                },
+                services_tax: {
+                    required: "Please enter services tax.",
+                    minlength: "services tax must be at least 1 numbers long.",
+//                    maxlength: "services tax  can't longer than 3 numbers."
+                },
+                unique_code: "Please enter address.",
+                open_time: "Please select open time.",
+                close_time: "Please select close time.",
+                password: {
+                    required: "Please enter password.",
+                    minlength: "Password must be at least 8 numbers long.",
+                    maxlength: "Password can't longer than 20 numbers."
+                },
+//                cpassword: "Please enter confirm password.",
+            },
+        });
+    });
+    $(document).on('click', '#Add', function () {
+        if ($('#companyform').valid()) {// <--- Here is my selector typo
+            $("#companyform").submit(); // <--- Here is my selector typo
+        }
+        return false;
+    });
+</script>
+<script>
+    $(document).on("keypress", ".check_numeric", function (evt) {
+
+        var $txtBox = $(this);
+        var charCode = (evt.which) ? evt.which : evt.keyCode
+        if (charCode > 31 && (charCode < 48 || charCode > 57) && charCode != 46)
+            return false;
+        else {
+            var len = $txtBox.val().length;
+            var index = $txtBox.val().indexOf('.');
+            if (index == 0) {
+                $txtBox.val("");
+            }
+            if (index > 0 && charCode == 46) {
+                return false;
+            }
+            if (index > 0) {
+                var charAfterdot = (len + 1) - index;
+                if (charCode != 8) {
+                    if (charAfterdot > 3) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return $txtBox; //for chaining
+    });
+
+</script>
+<style>
+    #myMap {
+        height: 500px;
+        width: 96%;
+    }
+</style>
+<!--<script src="https://maps.googleapis.com/maps/api/js?v=3.exp&sensor=false">-->
+
+<script src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js">
+</script>
+<script type="text/javascript">
+    var map;
+    var marker;
+    var myLatlng = new google.maps.LatLng('0', '0');
+//    var myLatlng = new google.maps.LatLng(26.86838998506562, 75.75640144333488);
+    var geocoder = new google.maps.Geocoder();
+    var infowindow = new google.maps.InfoWindow();
+
+
+
+
+
+
+    function getLocation(location) {
+
+        var location = document.getElementById("address").value;
+        //alert(location);
+        var geocoder = new google.maps.Geocoder();
+        geocoder.geocode({'address': location}, function (results, status) {
+            if (status == google.maps.GeocoderStatus.OK) {
+                var latitude = results[0].geometry.location.lat();
+                var longitude = results[0].geometry.location.lng();
+//                alert(latitude + "--" + longitude);
+                myLatlng = new google.maps.LatLng(latitude, longitude);
+                $('#latitude').val(latitude);
+                $('#longitude').val(longitude);
+
+
+//                alert($('#event_lat').val() + "--" + $('#event_lng').val());
+
+//                alert($('#latitude' + addressId).val() + "--" + $('#longitude' + addressId).val());
+                initialize();
+
+
+            }
+        });
+    }
+
+    function initialize() {
+        var mapOptions = {
+            zoom: 18,
+            center: myLatlng,
+            mapTypeId: google.maps.MapTypeId.ROADMAP
+        };
+
+        map = new google.maps.Map(document.getElementById("myMap"), mapOptions);
+
+        marker = new google.maps.Marker({
+            map: map,
+            position: myLatlng,
+            draggable: true
+        });
+
+        geocoder.geocode({'latLng': myLatlng}, function (results, status) {
+            if (status == google.maps.GeocoderStatus.OK) {
+                if (results[0]) {
+
+                    for (var i = 0; i < results[0].address_components.length; i++) {
+                        for (var b = 0; b < results[0].address_components[i].types.length; b++) {
+
+                            //there are different types that might hold a city admin_area_lvl_1 usually does in come cases looking for sublocality type will be more appropriate
+                            console.log(results[0].address_components[i].types[b]);
+                            if (results[0].address_components[i].types[b] == "country") {
+                                country = results[0].address_components[i];
+                                break;
+                            }
+
+                            if (results[0].address_components[i].types[b] == "administrative_area_level_2") {
+                                city = results[0].address_components[i];
+                                break;
+                            }
+
+                            if (results[0].address_components[i].types[b] == "administrative_area_level_1") {
+                                state = results[0].address_components[i];
+                                break;
+                            }
+
+                            if (results[0].address_components[i].types[b] == "postal_code") {
+                                postal_code = results[0].address_components[i];
+                                break;
+                            }
+
+                        }
+                    }
+
+//                    alert(results[0].formatted_address);
+//                    alert(results[0].formatted_address);
+                    $('#latitude,#longitude').show();
+                    $('#address').val(results[0].formatted_address);
+                    $('#country').val(country.long_name);
+                    $('#city').val(city.long_name);
+                    $('#state').val(state.long_name);
+                    $('#postal_code').val(postal_code.long_name);
+                    $('#latitude').val(marker.getPosition().lat());
+                    $('#longitude').val(marker.getPosition().lng());
+                    infowindow.setContent(results[0].formatted_address);
+                    infowindow.open(map, marker);
+                }
+            }
+        });
+
+
+        google.maps.event.addListener(marker, 'dragend', function () {
+
+            geocoder.geocode({'latLng': marker.getPosition()}, function (results, status) {
+                if (status == google.maps.GeocoderStatus.OK) {
+                    if (results[0]) {
+
+                        for (var i = 0; i < results[0].address_components.length; i++) {
+                            for (var b = 0; b < results[0].address_components[i].types.length; b++) {
+
+                                //there are different types that might hold a city admin_area_lvl_1 usually does in come cases looking for sublocality type will be more appropriate
+                                console.log(results[0].address_components[i].types[b]);
+                                if (results[0].address_components[i].types[b] == "country") {
+                                    country = results[0].address_components[i];
+                                    break;
+                                }
+
+                                if (results[0].address_components[i].types[b] == "administrative_area_level_2") {
+                                    city = results[0].address_components[i];
+                                    break;
+                                }
+
+                                if (results[0].address_components[i].types[b] == "administrative_area_level_1") {
+                                    state = results[0].address_components[i];
+                                    break;
+                                }
+
+                                if (results[0].address_components[i].types[b] == "postal_code") {
+                                    postal_code = results[0].address_components[i];
+                                    break;
+                                }
+
+                            }
+                        }
+
+//                        alert(country.long_name);
+//                        alert(city.long_name);
+//                        alert(state.long_name);
+//                        alert(state.long_name);
+//                        alert(postal_code.long_name);
+
+//alert(marker.getPosition().lat()); alert(marker.getPosition().lng());
+                        $('#country').val(country.long_name);
+                        $('#city').val(city.long_name);
+                        $('#state').val(state.long_name);
+                        $('#postal_code').val(postal_code.long_name);
+                        $('#address').val(results[0].formatted_address);
+                        $('#latitude').val(marker.getPosition().lat());
+                        $('#longitude').val(marker.getPosition().lng());
+                        infowindow.setContent(results[0].formatted_address);
+                        infowindow.open(map, marker);
+                    }
+                }
+            });
+        });
+
+    }
+    google.maps.event.addDomListener(window, 'load', initialize);
+</script>
+<link rel="stylesheet" href="http://192.168.0.2/tripbyt/MyCP/css/jquery.timepicker.css">
+<script type="text/javascript" src="http://192.168.0.2/tripbyt/MyCP/js/jquery.timepicker.js"></script>
+<script>
+    $(function () {
+        $('.timepicker').timepicker();
+    });
+
+    $("#close_time").focusout(function () {
+
+        var open_time = $("#open_time").val();
+        var star_timt_jone = open_time.substr(open_time.length - 2);
+
+        var close_time = $(this).val();
+        var end_timt_jone = close_time.substr(close_time.length - 2);
+
+        if (star_timt_jone == end_timt_jone) {
+            if ((open_time >= close_time)) {
+                alert("End time should exceed the start time");
+                close_time = $(this).val('');
+            }
+        } else {
+            if (star_timt_jone == 'pm' && end_timt_jone == 'am') {
+                alert("End time should exceed the start time");
+                close_time = $(this).val('');
+            }
+        }
+
+    });
+</script>
+<div class="shadow-bottom shadow-titlebar"></div>
+<section id="main-content">
+
+    <section class="wrapper">
+        <!-- page start-->
+        <div class="row">
+            <div class="col-md-12">
+                <!--breadcrumbs start -->
+                <ul class="breadcrumb">
+                    <li><a href="http://192.168.0.2/tripbyt/MyCP/welcome.php"><i class="fa fa-home"></i> Dashboard</a></li>
+                    <li class="active"><a href="http://192.168.0.2/tripbyt/MyCP/manage-restaurant.php"> Manage Restaurant</a></li>
+                    <li class="active">Add Restaurant</li>
+                </ul>
+                <!--breadcrumbs end -->
+            </div>
+        </div>
+
+        <div class="row">
+            <div class='col-sm-12'>
+                <section class="panel">
+                    <header class="panel-heading"> Add Restaurant                        <span class="tools pull-right">
+                            <a class="fa fa-chevron-down" href="javascript:;"></a>
+
+                        </span>
+                    </header>
+                    <div class="panel-body">
+                        <div class="form">
+                            
+                            <!--<div id="myMap"></div>-->
+
+                            <div class="row">
+                                <div class="col-lg-6 col-sm-6 col-xs-12">
+                                    <form method="post" id="companyform" name="companyform" onsubmit="return validate(this);" class="cmxform form-horizontal" enctype="multipart/form-data">
+
+                                        <div class="panel-body">
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> Restaurant name :</label>
+                                                <div class="col-lg-7">
+                                                    <input type="text" placeholder="Enter Restaurant name"  name="restaurant_name" maxlength="100" value="" id="restaurant_name" class="form-control" required=""/>
+                                                </div>
+
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> Restaurant phone :</label>
+                                                <div class="col-lg-7">
+                                                    <input type="text" placeholder="Enter Restaurant phone"  name="restaurant_phone" maxlength="15" minlength="10" value="" id="restaurant_phone" class="form-control check_numeric" required=""/>
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> Website :</label>
+                                                <div class="col-lg-7">
+                                                    <input type="text" placeholder="Enter Website"  name="website" maxlength="100" value="" id="website" class="form-control" />
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> Contact name :</label>
+                                                <div class="col-lg-7">
+                                                    <input type="text" placeholder="Enter Contact name"  name="contact_name" maxlength="100" value="" id="contact_name" class="form-control" required=""/>
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> Contact email :</label>
+                                                <div class="col-lg-7">
+                                                    <input type="email" placeholder="Enter Contact email"  name="contact_email" maxlength="100" value="" id="contact_email" class="form-control" required=""/>
+                                                </div>
+                                            </div>
+
+
+
+
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> Address :</label>
+                                                <div class="col-lg-7">
+                                                    <textarea type="text"   name="address"  id="address" onblur="getLocation(this.value, 0)"  class="form-control" required></textarea>
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> Latitude  :</label>
+                                                <div class="col-lg-7">
+                                                    <input type="text" placeholder="Enter latitude"  name="latitude"  id="latitude" value="" class="form-control" required=""/>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> Longitude :</label>
+                                                <div class="col-lg-7">
+                                                    <input type="text" placeholder="Enter longitude"  name="longitude"  id="longitude" value="" class="form-control" required=""/>
+                                                </div>
+                                            </div>
+
+
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> City :</label>
+                                                <div class="col-lg-7">
+                                                    <input type="text" placeholder="Enter City"  name="city"  id="city" value=""  class="form-control" required=""/>
+                                                </div>
+                                            </div>
+
+
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> State :</label>
+                                                <div class="col-lg-7">
+                                                    <input type="text" placeholder="Enter State"  name="state"  id="state" value=""  class="form-control" required=""/>
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> Country :</label>
+                                                <div class="col-lg-7">
+                                                    <input type="text" placeholder="Enter Country"  name="country" value=""  id="country" class="form-control" required=""/>
+                                                </div>
+                                            </div>
+
+
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> Zipcode :</label>
+                                                <div class="col-lg-7">
+                                                    <input type="text" placeholder="Enter Zipcode"  name="zipcode" id="postal_code" maxlength="10" minlength="5" value=""  id="zipcode" class="form-control check_numeric" required=""/>
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> Region :</label>
+                                                <div class="col-lg-6">
+                                                    <select name="region" class="form-control" required="" id="food_type"> 
+                                                        <option value=""> Select Region  </option>
+                                                        <option value="North" > North  </option>
+                                                        <option value="South" > South  </option>
+                                                        <option value="East" > East  </option>
+                                                        <option value="West" > West  </option>
+                                                        <option value="NorthEast" > North East  </option>
+
+                                                    </select>
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> Description :</label>
+                                                <div class="col-lg-7">
+                                                    <textarea placeholder="Enter Description" name="description" class="form-control" required></textarea>
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> Image :</label>
+                                                <div class="col-lg-7">
+                                                    <input type="file" accept="image/*"  class="form-control upload" style="height:auto;"  id="image" name="image" />
+                                                    <span style="color:red"> NOTE:- allowed  gif,png,jpg,jpeg image format only </span>
+                                                    <!--<input type="reset" class="form-control danger" style=" width:100px;" name="clear" value="Remove">-->
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> Image 1:</label>
+                                                <div class="col-lg-7">
+
+                                                    <input type="file" accept="image/*"  class="form-control upload" style="height:auto;"  id="image1" name="image1" />
+                                                    <span style="color:red"> NOTE:- allowed  gif,png,jpg,jpeg image format only </span>
+                                                </div>
+                                            </div>
+                                            <div class="clr"></div>
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> Image 2:</label>
+                                                <div class="col-lg-7">
+
+                                                    <input type="file" accept="image/*"  class="form-control upload" style="height:auto;"  id="image2" name="image2" />
+                                                    <span style="color:red"> NOTE:- allowed  gif,png,jpg,jpeg image format only </span>
+                                                </div>
+                                            </div>
+                                            <div class="clr"></div>
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> Image 3:</label>
+                                                <div class="col-lg-7">
+
+                                                    <input type="file" accept="image/*"  class="form-control upload" style="height:auto;"  id="image3" name="image3" />
+                                                    <span style="color:red"> NOTE:- allowed  gif,png,jpg,jpeg image format only </span>
+                                                </div>
+                                            </div>
+
+
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> Food Type :</label>
+                                                <div class="col-lg-7">
+
+                                                    <label class="lab_radio">
+                                                        <input type="radio"   name="food_type" value="veg" checked="checked"/> Veg
+                                                    </label>
+                                                    <label class="lab_radio">
+                                                        <input type="radio"   name="food_type" value="nonveg" /> Non veg
+                                                    </label>
+                                                    <label class="lab_radio">
+                                                        <input type="radio"   name="food_type" value="both" /> Both
+                                                    </label>
+
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4">Restaurant Time :</label>
+                                                <div class="col-lg-7">
+                                                    <div class="col-lg-6">
+                                                        <input type="text" name="open_time" placeholder="Select opening time" id="open_time"  class="form-control timepicker" required="">
+                                                    </div>
+                                                    <div class="col-lg-6">
+                                                        <input type="text" name="close_time" placeholder="Select closing time" id="close_time"   class="form-control timepicker" required="">
+                                                    </div>
+                                                </div>
+
+
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> Username :</label>
+                                                <div class="col-lg-7">
+                                                    <input type="text" placeholder="Enter username"  name="username" maxlength="100" value=""  id="username" class="form-control" required=""/>
+                                                </div>
+                                            </div>
+                                            <!--                                            <div class="form-group">
+                                                                                            <label class="control-label col-lg-4"> Unique Code :</label>
+                                                                                            <div class="col-lg-7">
+                                                                                                <input type="text" placeholder="Enter Unique Code"  name="unique_code" maxlength="100" value=""  id="unique_code" class="form-control" required=""/>
+                                                                                            </div>
+                                                                                        </div>-->
+
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4"> Password :</label>
+                                                <div class="col-lg-7">
+                                                    <input type="password" placeholder="Enter password"  name="password" maxlength="20" minlength="8" size="20" id="password" class="form-control" required=""/>
+                                                    <input type="hidden" class="fild" value=""  id="latitude" name="latitude">
+                                                    <input type="hidden" class="fild"  value="" id="longitude" name="longitude">
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="control-label col-lg-4">Confirm  Password :</label>
+                                                <div class="col-lg-7">
+                                                    <input type="password" placeholder="Enter Confirm  password"  name="cpassword" maxlength="20" minlength="8" size="20"  id="cpassword" class="form-control" />
+                                                </div>
+                                            </div>
+
+
+
+
+
+
+                                            <div class="clr"></div>
+                                            <div class="form-group">
+                                                <div class="col-lg-offset-4 col-lg-10">
+                                                    <button class="btn btn-info" name="add" value="Add" id="Add" type="submit">Save</button>
+                                                    <a class="btn btn-default" href="http://192.168.0.2/tripbyt/MyCP/manage-restaurant.php">Cancel</a>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </form>
+
+                                </div>
+                                <div class="col-lg-6 col-sm-6 col-xs-12">
+                                    <div id="myMap"></div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <!--                        <div class="col-lg-6 col-sm-6 col-xs-12">
+                            <form enctype='multipart/form-data' method='post'><div class='row form-group'><label class='col-lg-4 col-sm-4 control-label text-right'>Browse file to import :</label><div class='col-lg-8 col-sm-8'><input type='file' type='file' name='filename' required><p class='help-block col-offset-4'>Upload only Excel file.</p><button class='btn btn-warning' type='submit' name='submit' value='Upload'>Upload</button></div></div></form><div class="row form-group"><label class="col-lg-4 col-sm-4 control-label text-right">Excel example :</label><div class="col-lg-8 col-sm-8"><a href="http://192.168.0.2/tripbyt/merchant//uploads/csv/merchant-SAMPLE.xls">Download</a></div>		  
+                                                    </div>-->
+                        </div>
+                </section>
+            </div>
+        </div>
+    </section>
+</section>
+
+
+<!--<script>
+                                $(document).ready(function () {
+                                    $("#address").geocomplete().bind("geocode:result", function (event, result) {
+                                    }).bind("geocode:error", function (event, status) {
+                                    });
+                                });
+                            </script>-->
+<!--right sidebar start-->
+<div class="right-sidebar">
+    <ul class="right-side-accordion">
+        <li class="widget-collapsible">
+            <ul class="widget-container">
+                <li>
+                    <div class="prog-row side-mini-stat clearfix">
+                        <div class="side-graph-info"></div>
+                        <div class="side-mini-graph">
+                            <div class="target-sell"></div>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </li>
+    </ul>
+</div>
+<!--right sidebar end-->
+
+</section>
+<!-- Placed js at the end of the document so the pages load faster -->
+
+<!--Core js-->
+
+<script src="http://192.168.0.2/tripbyt/MyCP/bs3/js/bootstrap.min.js"></script>
+<script src="http://192.168.0.2/tripbyt/MyCP/js/lib/jquery-ui-1.9.2.custom.min.js"></script>
+<script src="http://192.168.0.2/tripbyt/MyCP/js/accordion-menu/jquery.dcjqaccordion.2.7.js"></script>
+<script src="http://192.168.0.2/tripbyt/MyCP/js/scrollTo/jquery.scrollTo.min.js"></script>
+<script src="http://192.168.0.2/tripbyt/MyCP/js/nicescroll/jquery.nicescroll.js" type="text/javascript"></script>
+<!--Easy Pie Chart-->
+<script src="http://192.168.0.2/tripbyt/MyCP/assets/easypiechart/jquery.easypiechart.js"></script>
+<!--Sparkline Chart-->
+<script src="http://192.168.0.2/tripbyt/MyCP/assets/sparkline/jquery.sparkline.js"></script>
+<!--jQuery Flot Chart-->
+<script src="http://192.168.0.2/tripbyt/MyCP/assets/flot-chart/jquery.flot.js"></script>
+<script src="http://192.168.0.2/tripbyt/MyCP/assets/flot-chart/jquery.flot.tooltip.min.js"></script>
+<script src="http://192.168.0.2/tripbyt/MyCP/assets/flot-chart/jquery.flot.resize.js"></script>
+<script src="http://192.168.0.2/tripbyt/MyCP/assets/flot-chart/jquery.flot.pie.resize.js"></script>
+
+
+<!--common script init for all pages-->
+<script src="http://192.168.0.2/tripbyt/MyCP/js/scripts.js"></script>
+
+<script type="text/javascript" src="http://192.168.0.2/tripbyt/MyCP/js/jquery-validate/jquery.validate.min.js"></script>
+
+<script src="http://192.168.0.2/tripbyt/MyCP/js/jquery-validate/validation-init.js"></script>
+
+<!--<script>
+    setInterval(function () {
+        ajaxOrderCount()
+    }, 15000);
+
+    function ajaxOrderCount() {
+        $.ajax({
+            method: "GET",
+            url: "http://192.168.0.2/tripbyt/MyCP/ajax/order-count.php"
+        }).done(function (msg) {
+            $('#order_count_badge').html(msg);
+
+            console.log("Data Saved: " + msg);
+        });
+    }
+</script>    -->
+<script>
+    setInterval(function () {
+        ajaxOrderCount()
+    }, 15000);
+
+    function ajaxOrderCount() {
+        $.ajax({
+            method: "GET",
+            dataType: "json",
+            url: "http://192.168.0.2/tripbyt/MyCP/ajax/new-order.php"
+        }).done(function (result) {
+            if (result.NEWORDER > 0) {
+                document.getElementById('ac-wrapper').style.display = "inline";
+                $('#popup').html(result.data);
+                $('#order_count_badge').html(result.NEWORDER);
+            }
+        });
+    }
+    function PopUp() {
+        document.getElementById('ac-wrapper').style.display = "none";
+    }
+</script>    
+<div id="ac-wrapper" style="display: none">
+    <div id="popup">
+
+
+
+    </div>
+
+</div>
+
+<style>
+    #ac-wrapper {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255,255,255,.6);
+        z-index: 1001;
+    }
+    #popup{
+        width: 555px;
+        height: 375px;
+        background: #FFFFFF;
+        border: 5px solid #000;
+        border-radius: 25px;
+        -moz-border-radius: 25px;
+        -webkit-border-radius: 25px;
+        box-shadow: #64686e 0px 0px 3px 3px;
+        -moz-box-shadow: #64686e 0px 0px 3px 3px;
+        -webkit-box-shadow: #64686e 0px 0px 3px 3px;
+        position: relative;
+        top: 150px; left: 375px;
+    }
+</style>
+
+
+</body>
+</html>
