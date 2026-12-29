@@ -1,0 +1,177 @@
+{
+    "info": {
+        "name": "Mobimind Controller API",
+        "description": "Postman collection for the Mobimind endpoints exposed by the Laravel API routes in the project.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [{
+        "key": "base_url",
+        "value": "http://localhost/hidaya/public/api",
+        "type": "string"
+    }],
+    "item": [{
+            "name": "Anti Fraud",
+            "request": {
+                "method": "POST",
+                "header": [{
+                    "key": "Content-Type",
+                    "value": "application/json"
+                }],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"channelID\": 99943039,\n  \"ip\": \"8.8.8.8\"\n}"
+                },
+                "url": "{{base_url}}/anti-fraud"
+            }
+        },
+        {
+            "name": "Pin Request",
+            "request": {
+                "method": "POST",
+                "header": [{
+                    "key": "Content-Type",
+                    "value": "application/json"
+                }],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"clickID\": \"demo-click-id\",\n  \"phone\": \"512345678\",\n  \"channelID\": 99943039,\n  \"locale\": \"en\",\n  \"operator\": \"Zain\",\n  \"platform\": \"web\",\n  \"AntiFrauduniqid\": \"demo-anti-fraud-id\"\n}"
+                },
+                "url": "{{base_url}}/pin-request"
+            }
+        },
+        {
+            "name": "Pin Approve",
+            "request": {
+                "method": "POST",
+                "header": [{
+                    "key": "Content-Type",
+                    "value": "application/json"
+                }],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"clickID\": \"demo-click-id\",\n  \"phone\": \"512345678\",\n  \"channelID\": 99943039,\n  \"locale\": \"en\",\n  \"otp\": 123456,\n  \"AntiFrauduniqid\": \"demo-anti-fraud-id\"\n}"
+                },
+                "url": "{{base_url}}/pin-approve"
+            }
+        },
+        {
+            "name": "Sync User",
+            "request": {
+                "method": "POST",
+                "header": [{
+                    "key": "Content-Type",
+                    "value": "application/json"
+                }],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"phone\": \"512345678\"\n}"
+                },
+                "url": "{{base_url}}/sync-user"
+            }
+        },
+        {
+            "name": "Callback",
+            "request": {
+                "method": "GET",
+                "header": [{
+                    "key": "Accept",
+                    "value": "application/json"
+                }],
+                "url": {
+                    "raw": "{{base_url}}/callback?STATUS=ACT-SB&MSISDN=966512345678&ChannelID=99943039&RequestID=demo-request&Reason=subscription&Price=10&AntiFrauduniqid=demo-anti-fraud-id",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "callback"
+                    ],
+                    "query": [{
+                            "key": "STATUS",
+                            "value": "ACT-SB"
+                        },
+                        {
+                            "key": "MSISDN",
+                            "value": "966512345678"
+                        },
+                        {
+                            "key": "ChannelID",
+                            "value": "99943039"
+                        },
+                        {
+                            "key": "RequestID",
+                            "value": "demo-request"
+                        },
+                        {
+                            "key": "Reason",
+                            "value": "subscription"
+                        },
+                        {
+                            "key": "Price",
+                            "value": "10"
+                        },
+                        {
+                            "key": "AntiFrauduniqid",
+                            "value": "demo-anti-fraud-id"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Unsubscribe URL",
+            "request": {
+                "method": "POST",
+                "header": [{
+                    "key": "Content-Type",
+                    "value": "application/json"
+                }],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"phone\": \"512345678\",\n  \"channelID\": 99943039,\n  \"locale\": \"en\"\n}"
+                },
+                "url": "{{base_url}}/unsubscribe-url"
+            }
+        },
+        {
+            "name": "Send SMS",
+            "request": {
+                "method": "POST",
+                "header": [{
+                    "key": "Content-Type",
+                    "value": "application/json"
+                }],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"phone\": \"966512345678\",\n  \"locale\": \"en\",\n  \"channelID\": 99943039\n}"
+                },
+                "url": "{{base_url}}/send-sms"
+            }
+        },
+        {
+            "name": "Send SMS Test",
+            "request": {
+                "method": "POST",
+                "header": [{
+                    "key": "Content-Type",
+                    "value": "application/json"
+                }],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"locale\": \"en\",\n  \"channelID\": 99943039\n}"
+                },
+                "url": "{{base_url}}/send-sms-test"
+            }
+        },
+        {
+            "name": "Get Client IP",
+            "request": {
+                "method": "GET",
+                "header": [{
+                    "key": "Accept",
+                    "value": "application/json"
+                }],
+                "url": "{{base_url}}/get-ip"
+            }
+        }
+    ]
+}
