@@ -1,0 +1,569 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\ApiController;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Http\Request;
+use App\Models\{Chapter, ReciterVerse, Verse, User, VerseAccuracy, ReciterVerseFavourite, ReciterChapter, ReciterChapterFavourite};
+use Illuminate\Support\Facades\{App, Config, DB, Auth};
+
+class ChapterController extends ApiController
+{
+
+    public $locales;
+    public function __construct($locales = ['ar', 'en', 'fr', 'ur', 'hi', 'id', 'ms', 'tr'])
+    {
+        $this->locales = $locales;
+
+        if (isset(getallheaders()['lang']))
+            App::setLocale(getallheaders()['lang']);
+        elseif (isset(getallheaders()['Lang']))
+            App::setLocale(getallheaders()['Lang']);
+    }
+
+    public function chapters(Request $request)
+    {
+        $input = $request->all();
+        $validator = Validator::make($request->all(), []);
+        if ($this->validate($validator)) {
+            try {
+                $locale = App::getLocale();
+                $select_fields = "id," . $locale . "_title as title,image";
+
+                $duas = Chapter::selectRaw($select_fields)->withCount('verses')->where('status', 1);
+                if (isset($input['for_kids'])) {
+                    $for_kids = $input['for_kids'];
+
+                    $duas = $duas->where('for_kids', $for_kids);
+                }
+                if ($request->is_quran_streaming && $request->reciter_id) {
+                    $chapter_ids = ReciterChapter::selectRaw('DISTINCT(chapter_id)')->where('reciter_id', $request->reciter_id)->pluck('chapter_id')->toArray();
+                    $duas = $duas->whereIn('id', $chapter_ids);
+                } elseif ($request->reciter_id) {
+                    $chapter_ids = ReciterVerse::selectRaw('DISTINCT(chapter_id)')->where('reciter_id', $request->reciter_id)->pluck('chapter_id')->toArray();
+                    $duas = $duas->whereIn('id', $chapter_ids);
+                }
+                $duas = $duas->orderBy('id', 'ASC')->paginate(20);
+                if (isset($duas[0])) {
+                    $this->status = "true";
+                    $this->message = trans('api_common.chapter.success');
+                    $this->data = $duas;
+                } else {
+                    $this->status = "true";
+                    $this->message = trans('api_common.chapter.not_found');
+                    $this->data = [];
+                }
+            } catch (\Exception $ex) {
+                $this->status = "false";
+                $this->message = trans('api_common.somewrong');
+                $this->data = [];
+            }
+        }
+        $this->response();
+    }
+
+    public function reciter_chapter(Request $request)
+    {
+        $input = $request->all();
+        $validator = Validator::make($request->all(), [
+            'chapter_id' => 'required',
+            'reciter_id' => 'required',
+        ]);
+        if ($this->validate($validator)) {
+            try {
+                $locale = App::getLocale();
+                $user = Auth::user();
+                $select_fields = "reciter_chapters.id, file, type, file_duration, " . $locale . "_lyrics as lyrics," . $locale . "_lyrics_time as lyrics_time, ar_lyrics_time, IFNULL(reciter_chapter_durations.duration,0) as duration, IFNULL(reciter_chapter_durations.cell_number,-1) as cell_number";
+                $chapter = ReciterChapter::selectRaw($select_fields)
+                    ->leftJoin('reciter_chapter_durations', 'reciter_chapters.id', DB::raw('reciter_chapter_durations.reciter_chapter_id AND reciter_chapter_durations.user_id= "' . $user->id . '"'))
+                    ->where('status', 1)
+                    ->where('chapter_id', $request->chapter_id)
+                    ->where('reciter_id', $request->reciter_id)
+                    ->orderBy('reciter_chapters.id', 'desc')
+                    ->first();
+                $favourites = ReciterChapterFavourite::where('user_id', $user->id)
+                    ->where('chapter_id', $request->chapter_id)
+                    ->where('reciter_id', $request->reciter_id)
+                    ->pluck('verse_number')->toArray();
+                if (!empty($chapter)) {
+                    $chapter->lyrics_time = json_decode($chapter->lyrics_time);
+                    $decode = json_decode($chapter->ar_lyrics_time);
+                    foreach ($chapter->lyrics_time as $key => $item) {
+                        $item->ar_verse = $decode[$key]->verse;
+                    }
+                    $chapter->ar_lyrics_time = ($chapter->ar_lyrics_time);
+
+                    $chapter->favourites = $favourites;
+                    if (in_array(-1, $favourites)) {
+                        $chapter->is_chapter_favourite = 1;
+                    } else {
+                        $chapter->is_chapter_favourite = 0;
+                    }
+                    $this->status = "true";
+                    $this->message = trans('api_common.chapter.success');
+                    $this->data = $chapter;
+                } else {
+                    $this->status = "true";
+                    $this->message = trans('api_common.chapter.not_found');
+                    $this->data = [];
+                }
+            } catch (\Exception $ex) {
+                $this->status = "false";
+                $this->message = trans('api_common.somewrong');
+                $this->data = [];
+            }
+        }
+        $this->response();
+    }
+
+    public function verses(Request $request)
+    {
+
+        $input = $request->all();
+        $user = Auth::user();
+
+        $validator = Validator::make($request->all(), [
+            // 'chapter_id' => 'required',
+            // 'reciter_id' => 'required',
+        ]);
+        if ($this->validate($validator)) {
+            try {
+                if ($request->chapter_id) {
+                    $chapter_id = $request->chapter_id;
+                } else {
+                    $chapter_id = 0;
+                }
+                if ($request->reciter_id) {
+                    $reciter_id = $request->reciter_id;
+                } else {
+                    $reciter_id = 0;
+                }
+                if ($request->keyword) {
+                    $keyword = $request->keyword;
+                } else {
+                    $keyword = '';
+                }
+                $locale = App::getLocale();
+                $select_field = "reciter_verses.id,verse_id," . $locale . "_title as title, ar_title,file,type,reciter_verses.chapter_id,reciter_verses.reciter_id,ar_lyrics as lyrics,file_duration";
+                $select_fields = "id," . $locale . "_title as title";
+                $select_fields_reciter = "id," . $locale . "_title as title," . $locale . "_description as description,image,is_favourite";
+                $data = ReciterVerse::leftJoin('verses', 'verses.id', '=', 'reciter_verses.verse_id')->selectRaw($select_field)
+                    ->where(['reciter_verses.status' => 1]);
+                if ($keyword) {
+                    $data->where(function ($query) use ($keyword) {
+                        $query->whereRaw("MATCH(verses.search_title) AGAINST('\"" . $keyword . "\"')");
+                        foreach ($this->locales as $key => $locale) {
+                            $query->orWhereRaw("MATCH(verses." . $locale . "_title) AGAINST('\"" . $keyword . "\"')");
+                        }
+
+                        $query->orWhere('verses.keyword', 'LIKE', '%' . $keyword . '%');
+                    });
+                }
+                $data = $data->when($chapter_id, function ($q) use ($chapter_id) {
+                    return $q->where('reciter_verses.chapter_id', $chapter_id);
+                })
+                    ->when($reciter_id, function ($q) use ($reciter_id) {
+                        return $q->where('reciter_verses.reciter_id', $reciter_id);
+                    })
+                    ->with(array('chapter' => function ($query) use ($select_fields) {
+                        $query->selectRaw($select_fields);
+                    }))
+                    ->with(array('reciter' => function ($query) use ($select_fields_reciter) {
+                        $query->selectRaw($select_fields_reciter);
+                    }))
+                    ->orderBy('reciter_verses.id', 'asc')
+                    ->get();
+                if (isset($data[0])) {
+                    $this->status = "true";
+                    $this->message = trans('api_common.verses.success');
+                    $this->data['data'] = $data;
+                } else {
+                    $this->status = "false";
+                    $this->message = trans('api_common.verses.not_found');
+                    $this->data = [];
+                }
+            } catch (\Exception $ex) {
+                $this->status = "false";
+                $this->message = trans('api_common.somewrong');
+                $this->data = $ex->getMessage() . $ex->getLine();
+            }
+        }
+        $this->response();
+    }
+
+    public function reciterVerseFavourite(Request $request)
+    {
+        $input = $request->all();
+        $user_id = Auth::user()->id;
+
+        $validator = Validator::make($request->all(), [
+            'status' => 'required',
+            'reciter_id' => 'required',
+        ]);
+        if ($this->validate($validator)) {
+            try {
+                if (isset($request->chapter_id) && $request->chapter_id != "") {
+                    if ($request->status == 1) {
+                        $verses = ReciterVerse::select('id', 'verse_id')->where('chapter_id', $request->chapter_id)->where('reciter_id', $request->reciter_id)->get();
+                        if (count($verses) > 0) {
+                            foreach ($verses as $verse) {
+                                $favourite = ReciterVerseFavourite::where('user_id', $user_id)->where('reciter_verse_id', $verse->id)->first();
+                                if (empty($favourite)) {
+                                    $favourite = new ReciterVerseFavourite;
+                                    $favourite->user_id = $user_id;
+                                    $favourite->chapter_id = $request->chapter_id;
+                                    $favourite->reciter_id = $request->reciter_id;
+                                    $favourite->verse_id = $verse->verse_id;
+                                    $favourite->reciter_verse_id = $verse->id;
+                                    $favourite->save();
+                                }
+                            }
+                        }
+                        $this->status = "true";
+                        $this->message = trans('api_common.verses.favourite');
+                        $this->data = [];
+                    } else {
+                        ReciterVerseFavourite::where('user_id', $user_id)->where('chapter_id', $request->chapter_id)->where('reciter_id', $request->reciter_id)->delete();
+                        $this->status = "true";
+                        $this->message = trans('api_common.verses.unfavourite');
+                        $this->data = [];
+                    }
+                } else {
+                    if ($request->status == 1) {
+                        $favourite = ReciterVerseFavourite::where(['user_id' => $user_id])->where('verse_id', $request->verse_id)->where('reciter_id', $request->reciter_id)->first();
+                        if (empty($favourite)) {
+                            $rverse = ReciterVerse::where('verse_id', $request->verse_id)->where('reciter_id', $request->reciter_id)->first();
+                            $favourite = new ReciterVerseFavourite;
+                            $favourite->user_id = $user_id;
+                            $favourite->chapter_id = $rverse->chapter_id;
+                            $favourite->reciter_id = $request->reciter_id;
+                            $favourite->verse_id = $request->verse_id;
+                            $favourite->reciter_verse_id = $rverse->id;
+                            $favourite->save();
+                        }
+                        $this->status = "true";
+                        $this->message = trans('api_common.verses.favourite');
+                        $this->data = [];
+                    } else {
+                        ReciterVerseFavourite::where(['user_id' => $user_id, 'verse_id' => $request->verse_id, 'reciter_id' => $request->reciter_id])->delete();
+                        $this->status = "true";
+                        $this->message = trans('api_common.verses.unfavourite');
+                        $this->data = [];
+                    }
+                }
+            } catch (\Exception $ex) {
+                $this->status = "false";
+                $this->message = trans('api_common.somewrong');
+                $this->data = [];
+            }
+        }
+        $this->response();
+    }
+
+    public function reciterVerseFavouriteList(Request $request)
+    {
+        $input = $request->all();
+        $user_id = Auth::user()->id;
+        try {
+            $locale = App::getLocale();
+            $chapter_fields = "chapters.id,chapters." . $locale . "_title as title,reciter_id,reciters." . $locale . "_title as reciter_title";
+            $chapters = ReciterVerseFavourite::selectRaw($chapter_fields)->leftjoin('chapters', 'chapter_id', 'chapters.id')->leftjoin('reciters', 'reciter_id', 'reciters.id')->where('user_id', $user_id)->groupBy('chapter_id', 'reciter_id')->orderBy('chapters.id', 'asc')->paginate(10);
+            $verse_field = "verses.id," . $locale . "_title as title,reciter_verses.id as reciter_verses_id,reciter_verses.file,type,reciter_verses.chapter_id,reciter_verses.reciter_id," . $locale . "_lyrics as lyrics,file_duration as duration";
+            if (isset($chapters[0])) {
+                foreach ($chapters as $chapter) {
+                    $verses = ReciterVerseFavourite::selectRaw($verse_field)
+                        ->leftjoin('verses', 'reciter_verse_favourites.verse_id', 'verses.id')
+                        ->leftjoin('reciter_verses', 'reciter_verse_favourites.reciter_verse_id', 'reciter_verses.id')
+                        ->where(['user_id' => $user_id])
+                        ->where('reciter_verse_favourites.chapter_id', $chapter->id)
+                        ->where('reciter_verse_favourites.reciter_id', $chapter->reciter_id)
+                        ->orderBy('verses.id', 'asc')
+                        ->get();
+                    $chapter->verses = $verses;
+                }
+                $this->status = "true";
+                $this->message = trans('api_common.verses.favourite_list_success');
+                $this->data = $chapters;
+            } else {
+                $this->status = "true";
+                $this->message = trans('api_common.verses.favourite_list_fail');
+                $this->data = [];
+            }
+        } catch (\Exception $ex) {
+            $this->status = "false";
+            $this->message = trans('api_common.somewrong');
+            $this->data = $ex->getMessage() . $ex->getLine();
+        }
+        $this->response();
+    }
+
+    public function interactiveVerses(Request $request)
+    {
+        $input = $request->all();
+        $user = Auth::user();
+
+        $validator = Validator::make($request->all(), [
+            'chapter_id' => 'required',
+            'reciter_id' => 'required',
+        ]);
+        if ($this->validate($validator)) {
+            try {
+                $per_page = Config::get('constants.verse_in_group');
+                $locale = App::getLocale();
+                $select_field = "reciter_verses.id as reciter_verse_id,verses.id as verse_id," . $locale . "_title as title,description,file,type,reciter_verses.chapter_id,reciter_verses.reciter_id," . $locale . "_lyrics as lyrics,file_duration";
+                $select_fields = "id," . $locale . "_title as title";
+                $select_fields_reciter = "id," . $locale . "_title as title," . $locale . "_description as description,image,is_favourite";
+                $data = ReciterVerse::leftJoin('verses', 'verses.id', '=', 'reciter_verses.verse_id')->selectRaw($select_field)
+                    ->where(['reciter_verses.status' => 1])->where('reciter_verses.chapter_id', $request->chapter_id)->where('reciter_verses.reciter_id', $request->reciter_id)->where('reciter_verses.type', 'audio')
+                    ->with(array('chapter' => function ($query) use ($select_fields) {
+                        $query->selectRaw($select_fields);
+                    }))
+                    ->with(array('reciter' => function ($query) use ($select_fields_reciter) {
+                        $query->selectRaw($select_fields_reciter);
+                    }))
+                    ->orderBy('verses.id', 'asc')
+                    ->paginate($per_page);
+                if (isset($data[0])) {
+                    $this->status = "true";
+                    $this->message = trans('api_common.verses.success');
+                    $this->data = $data;
+                } else {
+                    $this->status = "false";
+                    $this->message = trans('api_common.verses.not_found');
+                    $this->data = [];
+                }
+            } catch (\Exception $ex) {
+                $this->status = "false";
+                $this->message = trans('api_common.somewrong');
+                $this->data = $ex->getMessage() . $ex->getLine();
+            }
+        }
+        $this->response();
+    }
+
+    public function updateStage(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'current_chapter_id' => 'required',
+            'current_group' => 'required',
+        ]);
+        if ($this->validate($validator)) {
+            $user_data = User::where('id', Auth::user()->id)->first();
+            if (!empty($user_data)) {
+                $user_data->current_chapter_id = $request['current_chapter_id'];
+                $user_data->current_group = $request['current_group'];
+                $user_data->save();
+                $this->status = "true";
+                $this->message = trans('api_common.verses.update_stage');
+            } else {
+                $this->message = trans('api_user.get_lang_update.error');
+            }
+        }
+        $this->response();
+    }
+
+    public function saveAccuracy(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'chapter_id' => 'required',
+            'verse_id' => 'required',
+            'accuracy' => 'required',
+            'description' => 'required',
+        ]);
+        if ($this->validate($validator)) {
+            $accuracy = new VerseAccuracy;
+            $accuracy->user_id = Auth::user()->id;
+            $accuracy->chapter_id = $request['chapter_id'];
+            $accuracy->verse_id = $request['verse_id'];
+            $accuracy->accuracy = $request['accuracy'];
+            $accuracy->description = $request['description'];
+            $accuracy->save();
+
+            $this->status = "true";
+            $this->message = trans('api_common.verses.accuracy_save');
+        }
+        $this->response();
+    }
+
+    public function searchShazam(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'keyword' => 'required',
+        ]);
+        if ($this->validate($validator)) {
+            try {
+                $locale = App::getLocale();
+                $search = normalizedArabicSearch(normalizedArabic($request->keyword));
+
+                $select_fields = "id," . $locale . "_title as title,description,chapter_id";
+                $select_chapter_fields = "id," . $locale . "_title as title,image";
+
+                $data = Verse::selectRaw($select_fields)->where('status', 1)
+                    ->where(function ($query) use ($search) {
+                        $query->where("search_title", 'LIKE', '%' . $search . '%')->orWhere("search_title", 'LIKE', '% ' . $search . ' %');
+
+                        foreach ($this->locales as $value) {
+                            $query->orWhere($value . "_title", 'LIKE', '% ' . $search . ' %')->orWhere($value . "_title", 'LIKE', '%' . $search . '%');
+                        }
+                    })
+                    ->with(['chapter' => function ($query) use ($select_chapter_fields) {
+                        $query->selectRaw($select_chapter_fields);
+                    }])
+                    ->orderBy('id', 'asc')->paginate(10);
+                if (isset($data[0])) {
+                    $this->status = "true";
+                    $this->message = trans('api_common.search.success');
+                    $this->data = $data;
+                } else {
+                    $this->status = "true";
+                    $this->message = trans('api_common.search.not_found');
+                    $this->data = [];
+                }
+            } catch (\Exception $ex) {
+                $this->status = "false";
+                $this->message = trans('api_common.somewrong');
+                $this->data = [];
+            }
+        }
+        $this->response();
+    }
+
+    public function reciter_chapter_favourite(Request $request)
+    {
+        $input = $request->all();
+        $user_id = Auth::user()->id;
+
+        $validator = Validator::make($request->all(), [
+            'status' => 'required',
+            'reciter_id' => 'required',
+            'chapter_id' => 'required',
+            'verse_number' => 'required',
+        ]);
+        if ($this->validate($validator)) {
+            try {
+                if ($request->status == 1) {
+                    $favourite = ReciterChapterFavourite::where(['user_id' => $user_id])
+                        ->where('chapter_id', $request->chapter_id)
+                        ->where('reciter_id', $request->reciter_id)
+                        ->where('verse_number', $request->verse_number)->first();
+                    if (empty($favourite)) {
+                        $rchapter = ReciterChapter::where(['chapter_id' => $request->chapter_id])->where('reciter_id', $request->reciter_id)->first();
+                        $favourite = new ReciterChapterFavourite;
+                        $favourite->user_id = $user_id;
+                        $favourite->chapter_id = $rchapter->chapter_id;
+                        $favourite->reciter_id = $request->reciter_id;
+                        $favourite->verse_number = $request->verse_number;
+                        $favourite->reciter_chapter_id = $rchapter->id;
+                        $favourite->save();
+                    }
+                    $this->status = "true";
+                    $this->message = trans('api_common.verses.favourite');
+                    $this->data = [];
+                } else {
+                    $r_delete = ReciterChapterFavourite::where(['user_id' => $user_id])->where('chapter_id', $request->chapter_id)->where('reciter_id', $request->reciter_id);
+                    if ($request->verse_number != -1) {
+                        $r_delete = $r_delete->where('verse_number', $request->verse_number);
+                    }
+                    $r_delete = $r_delete->delete();
+                    $this->status = "true";
+                    $this->message = trans('api_common.verses.unfavourite');
+                    $this->data = [];
+                }
+            } catch (\Exception $ex) {
+                $this->status = "false";
+                $this->message = trans('api_common.somewrong');
+                $this->data = [];
+            }
+        }
+        $this->response();
+    }
+
+    public function reciterChapterFavouriteList(Request $request)
+    {
+        $input = $request->all();
+        $user_id = Auth::user()->id;
+        try {
+            $locale = App::getLocale();
+            $select_fields = "chapters.id as chapter_id,reciter_chapter_favourites.reciter_id,reciter_chapter_favourites.reciter_chapter_id,chapters." . $locale . "_title as title,reciter_chapters.id, file, type, file_duration, " . $locale . "_lyrics as lyrics," . $locale . "_lyrics_time as lyrics_time, ar_lyrics_time,reciters." . $locale . "_title as reciter_title";
+            $chapters = ReciterChapterFavourite::selectRaw($select_fields)
+                ->leftjoin('reciter_chapters', 'reciter_chapter_id', 'reciter_chapters.id')
+                ->leftjoin('chapters', 'reciter_chapters.chapter_id', 'chapters.id')
+                ->leftJoin('reciters', 'reciters.id', 'reciter_chapter_favourites.reciter_id')
+                ->where('user_id', $user_id)
+                ->groupBy('reciter_chapter_favourites.chapter_id', 'reciter_chapter_favourites.reciter_id')
+                ->orderBy('chapters.id', 'asc')
+                ->paginate(10);
+
+            if (isset($chapters[0])) {
+                foreach ($chapters as $chapter) {
+                    $verses = [];
+                    $ar_verses = [];
+                    $favourites = ReciterChapterFavourite::where(['user_id' =>  $user_id])
+                        ->where('chapter_id', $chapter->chapter_id)
+                        ->where('reciter_id', $chapter->reciter_id)
+                        ->orderBy('verse_number', 'asc')
+                        ->pluck('verse_number')
+                        ->toArray();
+                    if (!in_array(-1, $favourites)) {
+                        if (!empty($chapter->lyrics_time)) {
+                            $lyrics_times = json_decode($chapter->lyrics_time);
+                            $start_time = "00:00:00";
+                            foreach ($lyrics_times as $key => $lyrics_time) {
+                                if (in_array($key, $favourites)) {
+                                    $lyrics_time->verse_number = $key;
+                                    $lyrics_time->start_time = $start_time;
+                                    $lyrics_time->chapter_id = $chapter->chapter_id;
+                                    $lyrics_time->reciter_id = $chapter->reciter_id;
+                                    $verses[] = $lyrics_time;
+                                }
+                                $start_time = $lyrics_time->time;
+                            }
+                        }
+                        if (!empty($chapter->ar_lyrics_time)) {
+                            $ar_lyrics_times = json_decode($chapter->ar_lyrics_time);
+                            $start_time = "00:00:00";
+                            foreach ($ar_lyrics_times as $key => $ar_lyrics_time) {
+                                if (in_array($key, $favourites)) {
+                                    $ar_lyrics_time->verse_number = $key;
+                                    $ar_lyrics_time->start_time = $start_time;
+                                    $ar_verses[] = $ar_lyrics_time;
+                                }
+                                $start_time = $ar_lyrics_time->time;
+                            }
+                        }
+                    }
+                    $chapter->verses = $verses;
+                    $chapter->ar_verses = $ar_verses;
+                }
+                $this->status = "true";
+                $this->message = trans('api_common.verses.favourite_list_success');
+                $this->data = $chapters;
+            } else {
+                $this->status = "true";
+                $this->message = trans('api_common.verses.favourite_list_fail');
+                $this->data = [];
+            }
+        } catch (\Exception $ex) {
+            $this->status = "false";
+            $this->message = trans('api_common.somewrong');
+            $this->data = $ex->getMessage() . $ex->getLine();
+        }
+        $this->response();
+    }
+
+    public function generate_verse_number()
+    {
+        $chapters = Chapter::with('verses')->orderBy('id', 'desc')->get();
+
+        foreach ($chapters as $key => $chapter) {
+            $verse_number = 0;
+            foreach ($chapter->verses()->orderBy('chapter_id', 'ASC')->get() as $verse) {
+                $verse->verse_number = ++$verse_number;
+                $verse->save();
+            }
+        }
+
+        return 'verse_number_generated';
+    }
+}
