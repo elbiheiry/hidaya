@@ -1,0 +1,117 @@
+{
+    "info": {
+        "_postman_id": "3d2d6fb1-9c20-4f43-9eb7-4b902f3f0f77",
+        "name": "Hidaya Checkout Notification Routes",
+        "description": "Postman collection for checkout notification webhook routes in routes/api.php.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [{
+            "name": "subscribe",
+            "request": {
+                "method": "POST",
+                "header": [{
+                    "key": "Content-Type",
+                    "value": "application/json"
+                }],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"msisdn\": \"218920920110\",\n  \"created_at\": \"2023-09-18 00:05:25\",\n  \"device_type\": \"sms\",\n  \"service_name\": \"service name\",\n  \"subscription\": \"subscription name\",\n  \"expiration_date\": \"2023-09-19 00:05:25\"\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/checkout/notification/subscribe",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "checkout",
+                        "notification",
+                        "subscribe"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "unsubscribe",
+            "request": {
+                "method": "POST",
+                "header": [{
+                    "key": "Content-Type",
+                    "value": "application/json"
+                }],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"msisdn\": \"218920920110\",\n  \"cancel_date\": \"2023-09-18 00:05:25\",\n  \"cancel_by\": \"sms\",\n  \"service_name\": \"service name\",\n  \"tracking_id\": \"8567952\",\n  \"status\": \"cancel\"\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/checkout/notification/unsubscribe",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "checkout",
+                        "notification",
+                        "unsubscribe"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "reactivate",
+            "request": {
+                "method": "POST",
+                "header": [{
+                    "key": "Content-Type",
+                    "value": "application/json"
+                }],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"msisdn\": \"218920920110\",\n  \"reactivate_date\": \"2023-09-18 00:05:25\",\n  \"reactivate_by\": \"sms\",\n  \"service_name\": \"service name\",\n  \"tracking_id\": \"8567952\"\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/checkout/notification/reactivate",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "checkout",
+                        "notification",
+                        "reactivate"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "renewal",
+            "request": {
+                "method": "POST",
+                "header": [{
+                    "key": "Content-Type",
+                    "value": "application/json"
+                }],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"msisdn\": \"218920920110\",\n  \"debit_date\": \"2023-09-18 00:05:25\",\n  \"expiration_date\": \"2023-09-19 00:05:25\",\n  \"transaction_id\": \"56795\",\n  \"conversation_id\": \"36987\",\n  \"amount\": \"0.25\",\n  \"service_name\": \"service name\"\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/checkout/notification/renewal",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "checkout",
+                        "notification",
+                        "renewal"
+                    ]
+                }
+            }
+        }
+    ],
+    "variable": [{
+        "key": "base_url",
+        "value": "https://libya.hidaya.app"
+    }]
+}
