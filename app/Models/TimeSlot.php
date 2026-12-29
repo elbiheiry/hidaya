@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Auth;
+class TimeSlot extends Model
+{
+    protected $primaryKey = 'id';
+    public $table = "time_slots";
+    //public $timestamps = false;
+
+    public function getModel($limit=null, $offset=null, $search=null, $orderby=null, $order=null) {
+        $q = TimeSlot::where('id','>', 0);
+
+        $orderby = $orderby ? $orderby : 'time_slots.created_at';
+        $order = $order ? $order : 'desc';
+
+        if ($search && !empty($search)) {
+            $q->where(function($query) use ($search) {
+                $query->where('time_slots.en_title', 'LIKE', '%' . $search . '%')
+                ->orWhere('time_slots.ar_title', 'LIKE', '%' . $search . '%');
+            });
+        }
+
+        $response = $q->orderBy($orderby, $order);
+        return $response;
+    }
+}
