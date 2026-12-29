@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+
+    <form action="" id="form">
+        <input type="text" name="phone" id="phone">
+        <button type="submit">Submit</button>
+    </form>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+        integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <script>
+        $('#form').on('submit', function (e) {
+            e.preventDefault();
+            $.ajax({
+                url: "https://libya.hidaya.app/api/checkout/protectedScript",
+                type: "POST",
+                dataType: "json",
+                success: function (response) {
+                    console.log(response);
+                    loadScript(response.data.dcbprotect);
+
+                    $.ajax({
+                        url: "https://libya.hidaya.app/api/checkout/login",
+                        type: "POST",
+                        dataType: "json",
+                        data: {
+                            phone: $('#phone').val(),
+                            transaction_identify: response.data.transaction_identify
+                        },
+                        success: function (response) {
+                            console.log(response);
+                        }
+                    })
+                }
+            })
+        });
+
+        function loadScript(scriptContent) {
+            const script = document.createElement('script');
+            script.type = 'text/javascript';
+            script.text = scriptContent; // Use the response data as script content
+            document.head.appendChild(script); // Append the script tag to the <head> section of index.html
+        }
+    </script>
+</body>
+
+</html>
